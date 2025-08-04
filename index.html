@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toilet Flush Animation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5e6d3, #e8d5c4);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .toilet-container {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .toilet-seat {
+            width: 250px;
+            height: 300px;
+            position: relative;
+        }
+
+        .toilet-tank {
+            width: 200px;
+            height: 120px;
+            background: #f8f8f0;
+            border: 6px solid #333;
+            border-radius: 15px 15px 5px 5px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .toilet-tank::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            height: 8px;
+            background: #333;
+            border-radius: 20px;
+        }
+
+        .toilet-bowl-base {
+            width: 180px;
+            height: 200px;
+            background: #f8f8f0;
+            border: 6px solid #333;
+            border-radius: 90px 90px 60px 60px;
+            position: absolute;
+            top: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .toilet-bowl {
+            width: 140px;
+            height: 120px;
+            background: #e6f3ff;
+            border: 4px solid #333;
+            border-radius: 70px 70px 40px 40px;
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .toilet-seat-ring {
+            width: 160px;
+            height: 140px;
+            border: 6px solid #333;
+            border-radius: 80px 80px 50px 50px;
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+        }
+
+        .toilet-handle {
+            position: absolute;
+            left: -15px;
+            top: 40px;
+            width: 30px;
+            height: 15px;
+            background: #333;
+            border-radius: 15px;
+        }
+
+        .flush-button {
+            position: absolute;
+            top: 30px;
+            left: -60px;
+            width: 50px;
+            height: 30px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+            font-size: 10px;
+        }
+
+        .flush-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .flush-button:active {
+            transform: scale(0.95);
+        }
+
+        .poop-emoji {
+            position: absolute;
+            font-size: 30px;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .water-swirl {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border: 3px solid transparent;
+            border-top: 3px solid #4a90e2;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            opacity: 0;
+            z-index: 20;
+            border: 3px solid #f39c12;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+
+        @keyframes swirl {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) rotate(1080deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeInBounce {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            70% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .toilet-seat.flushing {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="toilet-container">
+        <div class="toilet-seat" id="toiletSeat">
+            <div class="toilet-tank">
+                <div class="toilet-handle"></div>
+                <button class="flush-button" id="flushButton">FLUSH</button>
+            </div>
+            <div class="toilet-bowl-base">
+                <div class="toilet-seat-ring"></div>
+                <div class="toilet-bowl">
+                    <div class="water-swirl" id="waterSwirl"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="message" id="message">
+        May you always have a good poop day! 💩
+    </div>
+
+    <script>
+        const flushButton = document.getElementById('flushButton');
+        const toiletSeat = document.getElementById('toiletSeat');
+        const waterSwirl = document.getElementById('waterSwirl');
+        const message = document.getElementById('message');
+        let isAnimating = false;
+
+        flushButton.addEventListener('click', function() {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            
+            // Add shaking effect to toilet
+            toiletSeat.classList.add('flushing');
+            
+            // Show water swirl
+            waterSwirl.style.opacity = '1';
+            waterSwirl.style.animation = 'swirl 2s ease-out';
+            
+            // Create poop rain
+            createPoopRain();
+            
+            // Show message after delay
+            setTimeout(() => {
+                message.style.animation = 'fadeInBounce 1s ease-out forwards';
+            }, 1500);
+            
+            // Reset after animation
+            setTimeout(() => {
+                toiletSeat.classList.remove('flushing');
+                waterSwirl.style.opacity = '0';
+                waterSwirl.style.animation = '';
+                message.style.animation = '';
+                message.style.opacity = '0';
+                isAnimating = false;
+            }, 4000);
+        });
+
+        function createPoopRain() {
+            const poopCount = 25;
+            
+            for (let i = 0; i < poopCount; i++) {
+                setTimeout(() => {
+                    createPoopEmoji();
+                }, i * 100);
+            }
+        }
+
+        function createPoopEmoji() {
+            const poop = document.createElement('div');
+            poop.className = 'poop-emoji';
+            poop.textContent = '💩';
+            
+            // Random horizontal position
+            poop.style.left = Math.random() * 100 + 'vw';
+            
+            // Start from below the toilet (around 350px from top)
+            poop.style.top = '350px';
+            
+            // Random animation duration for variety
+            const duration = 2 + Math.random() * 2;
+            poop.style.animation = `fall ${duration}s linear`;
+            
+            document.body.appendChild(poop);
+            
+            // Remove emoji after animation
+            setTimeout(() => {
+                if (poop.parentNode) {
+                    poop.parentNode.removeChild(poop);
+                }
+            }, duration * 1000);
+        }
+
+        // Add some floating particles for ambiance
+        function createFloatingParticle() {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = 'rgba(255, 255, 255, 0.6)';
+            particle.style.borderRadius = '50%';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.top = '100vh';
+            particle.style.animation = 'fall 8s linear';
+            particle.style.opacity = '0.7';
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 8000);
+        }
+
+        // Create ambient particles periodically
+        setInterval(createFloatingParticle, 2000);
+    </script>
+</body>
+</html>
